@@ -54,16 +54,19 @@ async function send(){
  const key=$("apiKey").value.trim()||localStorage.getItem("jc_key");if(!key){alert("Informe sua nova chave Jarvis nas configurações.");return}
  const text=$("prompt").value.trim();if(!text&&!files.length)return;
  if(!current())newThread();let t=current();let modelId=model.value;let variantValue=variant.value;
+ const previousMessages=t.messages.map(m=>({role:m.role,text:m.contextText||m.text||""}));
  let userText=text+(files.length?"\n[Anexos: "+files.map(x=>x.file.name).join(", ")+"]":"");
  t.title=t.messages.length?t.title:(text.slice(0,36)||"Anexos");t.model=modelId;
- t.messages.push({role:"user",text:userText});let answer={role:"assistant",text:""};t.messages.push(answer);$("prompt").value="";render();save();$("send").disabled=true;
+ const userMessage={role:"user",text:userText,contextText:userText};
+ t.messages.push(userMessage);let answer={role:"assistant",text:""};t.messages.push(answer);$("prompt").value="";render();save();$("send").disabled=true;
  try{
   let content=[];if(text)content.push({type:"input_text",text});
   for(const item of files){
    if(item.type==="image"){let data=await toData(item.file);content.push({type:"input_image",image_url:data})}
-   else {let buf=await item.file.arrayBuffer();let extracted=await extractPdfText(buf);if(!extracted.trim())throw new Error("Não foi possível extrair texto deste PDF. PDFs digitalizados precisam de OCR.");content.push({type:"input_text",text:"Conteúdo extraído do PDF "+item.file.name+":\n"+extracted})}
+   else {let buf=await item.file.arrayBuffer();let extracted=await extractPdfText(buf);if(!extracted.trim())throw new Error("Não foi possível extrair texto deste PDF. PDFs digitalizados precisam de OCR.");const pdfContext="\n\nConteúdo extraído do PDF "+item.file.name+":\n"+extracted;userMessage.contextText+=pdfContext;content.push({type:"input_text",text:pdfContext})}
   }
-  let input=[{role:"user",content}];let instr=localStorage.getItem("jc_instructions");let body={model:modelId,input,store:false,stream:true,reasoning:{effort:variantValue}};if(instr)body.instructions=instr;
+  const history=previousMessages.filter(m=>m.text.trim()).map(m=>({role:m.role,content:m.text}));
+  let input=[...history,{role:"user",content}];let instr=localStorage.getItem("jc_instructions");let body={model:modelId,input,store:false,stream:true,reasoning:{effort:variantValue}};if(instr)body.instructions=instr;
   const resp=await fetch(BASE+"/responses",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body)});
   if(!resp.ok){let err=await resp.text();throw new Error("HTTP "+resp.status+": "+err.slice(0,700))}
   if(!resp.body)throw new Error("Este navegador não recebeu fluxo de resposta.");
