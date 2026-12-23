@@ -1,0 +1,41 @@
+# Jarvis Chat — primeira versão para iPhone
+
+PWA experimental para conversar com o endpoint Jarvis informado pelo usuário.
+
+## Recursos
+- Catálogo de modelos copiado da configuração fornecida pelo usuário.
+- Seleção de esforço de raciocínio por modelo.
+- Streaming da Responses API (`POST /v1/responses`).
+- Histórico local de conversas.
+- Instruções personalizadas.
+- Anexos de imagem enviados como `input_image`.
+- PDFs: extração de texto no navegador com PDF.js; PDFs digitalizados/imagens dentro de PDFs exigem OCR e não são reconhecidos nesta versão.
+
+## Antes de usar
+1. Revogue qualquer chave API que tenha sido publicada em conversas, prints, repositórios ou mensagens.
+2. Gere uma chave nova no painel Jarvis. Não coloque a chave no código-fonte.
+3. Esta versão guarda a chave em `localStorage` no navegador. Isso é conveniente, mas não é armazenamento seguro: scripts executados na mesma origem podem acessá-la. Use apenas em uma hospedagem privada/confiável e não compartilhe o aparelho.
+4. A chamada direta do navegador depende de o endpoint Jarvis permitir CORS para o domínio da hospedagem. Se houver erro de CORS, esta versão não conseguirá conectar sem um proxy/backend. Não coloque uma chave em proxy público.
+5. O suporte a imagens depende de o modelo e o gateway Jarvis aceitarem `input_image`. O suporte a PDF aqui é extração local de texto, não upload nativo de PDF para o modelo.
+6. O catálogo de modelos é baseado no JSON fornecido pelo usuário; a disponibilidade real e os nomes aceitos devem ser confirmados no painel do provedor.
+
+## Publicar gratuitamente no GitHub Pages usando o iPhone
+1. Abra https://github.com/ e entre/crie uma conta.
+2. Crie um repositório novo, por exemplo `jarvis-chat`, preferencialmente privado enquanto estiver testando.
+3. Descompacte o ZIP no app Arquivos do iPhone.
+4. No repositório, use **Add file → Upload files** e envie os arquivos da pasta (index.html, app.js, manifest.webmanifest, sw.js, icon-192.png, icon-512.png). Não envie a chave API.
+5. Em **Settings → Pages**, selecione **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
+6. Aguarde o endereço HTTPS gerado pelo GitHub Pages.
+7. Abra o endereço no Safari. Informe a chave nova e salve as configurações.
+8. No Safari, toque em **Compartilhar → Adicionar à Tela de Início**.
+
+## Teste inicial
+- Comece com uma pergunta simples e um modelo básico.
+- Se receber HTTP 401/403, confira chave, saldo/créditos e permissões.
+- Se receber HTTP 404, confirme se `/responses` é o caminho aceito pelo gateway.
+- Se o Safari informar CORS, o endpoint não permite a chamada direta do domínio; será necessário backend/proxy privado.
+- Se a imagem falhar, o gateway/modelo pode não aceitar entrada visual.
+- Se o PDF não tiver texto selecionável, será necessário OCR, que não está incluído.
+
+## Privacidade
+O histórico, instruções e chave ficam no armazenamento local do navegador. Limpar dados do Safari pode apagá-los. `store:false` é enviado na requisição, mas isso não substitui a política de privacidade do provedor.
